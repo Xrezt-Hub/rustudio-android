@@ -107,6 +107,14 @@
 //! restarted a Snapdragon 865 phone outright — see [`default_switches`]);
 //! `RUSTUDIO_TU_DEBUG=<flags>` replaces the start-time set the fork's
 //! constructor would leave ([`TU_DEBUG_BASE`]).
+//!
+//! NOTE (local change): `mode()` below defaults to `Mode::On` instead of
+//! `Mode::Auto`, so every start tries the Mesa driver (Turnip/PanVK)
+//! immediately rather than waiting for the Graphics Settings toggle — the
+//! crash on this device happens before the UI can be reached to turn it
+//! on by hand. The device-eligibility checks (GPU family, model, Android
+//! version, HyperOS) still run as normal; only the opt-in gate and the
+//! "last start failed, stay off" guard are bypassed.
 
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
 use std::path::{Path, PathBuf};
@@ -818,7 +826,7 @@ fn mode() -> Mode {
         Some("0") | Some("off") | Some("false") | Some("no") => Mode::Off,
         Some("1") | Some("on") | Some("true") | Some("yes") => Mode::On,
         Some("force") => Mode::Force,
-        _ => Mode::Auto,
+        _ => Mode::On,
     }
 }
 
